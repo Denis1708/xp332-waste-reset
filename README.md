@@ -312,6 +312,8 @@ by the read step. After the reset the printer's own status page showed both coun
 `0.00%` ("counter is not full") and the device was ready to print, with no service-mode
 dance, no USB cable and no reset key.
 
+![Printer status page after the reset: model XP-332/333/335, both counters 0.00%, ready to print](docs/status.png)
+
 ## Open questions
 
 - ~~Live confirmation on XP-332 firmware~~ — done, see above.
