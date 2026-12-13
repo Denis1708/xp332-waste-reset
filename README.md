@@ -9,6 +9,10 @@ read/write through the printer's *remote mode* control messages, carried as manu
 SNMPv1 OIDs (UDP 161). The only difference is the transport — the vendor utility insists on
 USB, while the printer happily answers over the network.
 
+**Status: confirmed on hardware.** XP-332 at `192.168.0.106`, 2026-12-14: counters
+`4081 / 2626` → `0 / 0`, printer status page shows `0.00%`, printing works. See
+[Verification status](#verification-status).
+
 > ⚠️ Resetting the counter does **not** empty the physical waste pad. Wash or replace the pad
 > first, otherwise ink will eventually leak onto the desk (see [Before you start](#before-you-start-service-the-pad)).
 
@@ -276,12 +280,41 @@ Then power the printer off for 10 seconds and on again.
 | Model database integrity (1,271 models) | PASS |
 | Model name resolution (`XP-332 335 Series`) | PASS (explicit test) |
 | SNMP scan / error paths | PASS on live network |
-| Live read/reset on XP-332 | **pending** (unit was offline) |
+| **Live read/reset on XP-332** | **PASS (2026-12-14)** |
 | Other 14 models | untested, same EEPROM map |
+
+### Live run, 2026-12-14
+
+```
+Printer: 192.168.0.106
+Model reported by printer: XP-332 335 Series
+Profile: XP-332 (read key [133, 5], write key Polyxena)
+
+[1/4] Reading counters...
+  waste0       4081 (raw)
+  waste1       2626 (raw)
+  waste2          0 (raw)
+  waste3          0 (raw)
+[2/4] Backup: backups/backup-XP-332-20261214-000030.txt
+  addresses: 24=241, 25=15, 26=66, 27=10, 28=165, 29=31,
+             30=0, 34=0, 46=99, 47=94, 49=1
+[3/4] Reset. Type RESET to continue: RESET
+[4/4] Result:
+  waste0          0  (was 4081)
+  waste1          0  (was 2626)
+  waste2          0  (was 0)
+  waste3          0  (was 0)
+```
+
+The EEPROM dump independently confirms the counter layout: `24,25 = 241,15` little-endian is
+`15·256+241 = 4081`, and `26,27 = 66,10` is `10·256+66 = 2626` — exactly the values reported
+by the read step. After the reset the printer's own status page showed both counters at
+`0.00%` ("counter is not full") and the device was ready to print, with no service-mode
+dance, no USB cable and no reset key.
 
 ## Open questions
 
-- Live confirmation on XP-332 firmware `JE24F8` / `JE09IB`.
+- ~~Live confirmation on XP-332 firmware~~ — done, see above.
 - Whether some units additionally require remote-mode 2 via ENPC (TCP 3289).
 - Whether `XP-235`/`PX-048A` keep the same counter semantics despite the shared EEPROM map.
 - Does any firmware write a second counter that must be cleared separately?
